@@ -64,3 +64,11 @@ scope.
 ### Prometheus autodiscovery
 The shipped `config.yml` scrapes vmagent itself and every docker container
 carrying `prometheus.io.*` labels — see the collection README for the label set.
+
+Discovery runs with `match_first_network: false`: a container on several
+networks yields one target per network, and `prometheus.io.network` picks the
+one to keep. vmagent's default since v1.108.0 (`true`) keeps only the
+alphabetically first network, so a container labelled with a later network
+would get no target at all - no error, the series just stop. A multi-network
+container without `prometheus.io.network` is scraped once per network, as it
+was before v1.108.0.

@@ -115,6 +115,28 @@ it through its file provider. Files in `confs/` that are not in
 - with `disable_default_network`, the compose default network points at `none`,
   so the container is only ever on the networks named in `networks`
 
+### Behind another proxy
+Traefik trusts no `X-Forwarded-*` or `X-Real-Ip` from a peer it does not list:
+it deletes them and sets `X-Real-Ip` to the peer's own address. An origin
+Traefik that only sees an edge in front of it (a `vinyl` cache, another
+Traefik) therefore hands every app the edge's IP instead of the visitor's.
+List the edge addresses on the entrypoint they connect to, as part of
+`entrypoints` (it is written verbatim):
+```yaml
+traefik:
+  entrypoints:
+    websecure:
+      address: ":443"
+      http:
+        tls: { }
+      forwardedHeaders:
+        trustedIPs:
+          - 203.0.113.10/32 # edge public address
+```
+Only list hosts that set these headers themselves: a trusted peer's
+`X-Real-Ip` is passed through as is, and `X-Forwarded-For` gets the peer
+appended rather than replaced.
+
 ### Handlers
 - `restart traefik` - restarts registry
 
