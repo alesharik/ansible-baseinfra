@@ -120,6 +120,17 @@
     fail_msg: config.yml does not carry the password that was written to disk
   no_log: true
 
+# vmagent >= v1.108.0 defaults match_first_network to true, which silently drops
+# a container whose prometheus.io.network is not its alphabetically first network
+- name: Check docker discovery keeps every network of a container
+  vars:
+    config: "{{ vmagent_config_raw.content | b64decode | from_yaml }}"
+    docker_job: "{{ config.scrape_configs | selectattr('job_name', 'eq', 'docker') | first }}"
+  ansible.builtin.assert:
+    that:
+      - docker_job.docker_sd_configs | map(attribute='match_first_network') | list == [false]
+    fail_msg: "docker_sd_configs is {{ docker_job.docker_sd_configs }}"
+
 # --- the container runs the config it was handed -----------------------------
 - name: Wait for the vmagent container to report running
   ansible.builtin.command: docker inspect vmagent

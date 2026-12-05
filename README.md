@@ -50,6 +50,7 @@ prometheus.io.path: /metrics # metrics path
 prometheus.io.port: 9100 # port
 prometheus.io.instance: "{{ inventory_hostname }}" # additional labels
 prometheus.io.address: 127.0.0.1:9586 # full address to server
+prometheus.io.network: my-network # scrape over this network only; set it on any container attached to more than one
 ```
 
 ## Versions

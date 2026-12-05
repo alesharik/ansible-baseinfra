@@ -170,6 +170,15 @@ Because it is declared first, `vinyl_connector` is also varnish's *default*
 backend — with the role defaults and no `vinyl.config` at all, varnish starts and
 proxies everything to the origin named in each request's Host header.
 
+The visitor's address survives the cache only as headers. Varnish appends its
+own client to `X-Forwarded-For` and passes `X-Real-Ip` through untouched, and
+the connector forwards both, but the origin sees the TCP connection coming from
+the connector's host. An origin proxy that does not trust that host deletes both
+headers and puts the host's address there instead - so every app behind it
+records the cache's IP. Behind a Traefik origin, list this host in the
+entrypoint's `forwardedHeaders.trustedIPs`; see the traefik role README,
+"Behind another proxy".
+
 `connector.enabled: false` drops the sidecar, the socket volume and the injected
 backend stanza. Do that when every origin you cache speaks plain HTTP — but note
 that it also removes the only backend the role writes, so `vinyl.config` must
