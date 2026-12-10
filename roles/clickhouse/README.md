@@ -34,6 +34,7 @@ clickhouse:
     password: "" # required
   users: {} # name: {password, grants: [...]}
   databases: [] # created with CREATE DATABASE IF NOT EXISTS
+  row_policies: {} # user: {database: {table: filter}}
   config: {} # extra top-level server settings, setting: value
   metrics:
     enabled: true
@@ -69,6 +70,36 @@ a file that the entrypoint reads through `CLICKHOUSE_PASSWORD_FILE`.
 
 `config` adds top-level settings with scalar values, for example
 `max_concurrent_queries: 200`. It does not take nested sections.
+
+### Row policies
+
+`row_policies` limits the rows a user reads from a table. Give a SQL filter for
+each `user`, `database` and `table`. The user reads only the rows where the
+filter is true. The role writes them to `users.d/row-policies.xml`:
+
+```yaml
+clickhouse:
+  row_policies:
+    app:
+      events:
+        hits: "tenant_id IN (SELECT tenant_id FROM app.tenants)"
+        clicks: "tenant_id = 'acme'"
+    root:
+      events:
+        hits: 1 # every row
+```
+
+Each user is `root.user` or a key of `users`. The role checks this: ClickHouse
+rejects the whole users config for a policy on an unknown user, and keeps the
+old one. The role escapes the filter for XML, so `<`, `>` and `&` are safe.
+
+A table with a policy still shows every row to a user without one, while
+`access_control_improvements.users_without_row_policies_can_read_rows` stays
+`true`, the server default. Set the filter `1` for a user that must keep every
+row when that setting is `false`.
+
+The role reads `row_policies` with an empty default, so an override written
+before this key works without it.
 
 ### Cluster mode
 

@@ -37,6 +37,35 @@
       and underscores.
   loop: "{{ clickhouse.databases }}"
 
+# Names become XML tags. A policy for a user the server does not know makes it
+# reject the whole users config and keep the old one, so that fails here.
+- name: Check every row policy names a known user, plain names and a filter
+  tags: clickhouse
+  vars:
+    clickhouse_policy_dbs: "{{ item.value if item.value is mapping else {} }}"
+    clickhouse_policy_tables: >-
+      {{ clickhouse_policy_dbs.values() | select('mapping') | map('dict2items') | flatten }}
+  ansible.builtin.assert:
+    that:
+      - item.key in [clickhouse.root.user] + (clickhouse.users | list)
+      - item.value is mapping
+      - clickhouse_policy_dbs | map('string') | reject('match', '^[A-Za-z_][A-Za-z0-9_]*$') | list | length == 0
+      - clickhouse_policy_dbs.values() | reject('mapping') | list | length == 0
+      - >-
+        clickhouse_policy_tables | map(attribute='key') | map('string')
+        | reject('match', '^[A-Za-z_][A-Za-z0-9_]*$') | list | length == 0
+      - clickhouse_policy_tables | map(attribute='value') | select('none') | list | length == 0
+      - >-
+        clickhouse_policy_tables | map(attribute='value') | map('string') | map('trim')
+        | select('equalto', '') | list | length == 0
+    fail_msg: >-
+      clickhouse.row_policies.{{ item.key }} must name root.user or a key of
+      clickhouse.users, and hold database: {table: filter}. Database and table
+      names are letters, digits and underscores. Every filter is not empty.
+  loop: "{{ clickhouse.row_policies | default({}) | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
 # Checked across hostvars: every server renders the whole cluster, so one bad
 # member breaks it for all of them.
 - name: Check the cluster is coherent

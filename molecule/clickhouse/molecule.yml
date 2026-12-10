@@ -109,6 +109,15 @@ provisioner:
           databases:
             - molecule
             - analytics
+          # app reads one row of molecule.policed, root keeps all three. The
+          # `<` and `>` prove the filter is escaped for XML.
+          row_policies:
+            app:
+              molecule:
+                policed: "id > 1 AND id < 3"
+            root:
+              molecule:
+                policed: 1
           config: {}
           metrics:
             enabled: true
@@ -135,6 +144,11 @@ provisioner:
         expected_users: {app: app-pw}
         expected_metrics_enabled: true
         expected_instance_label: ch-node-1-clickhouse
+        # name, then select_filter, as system.row_policies shows them
+        expected_row_policies:
+          - "app ON molecule.policed\tid > 1 AND id < 3"
+          - "root ON molecule.policed\t1"
+        expected_policed_rows: {app: "[2]", root: "[1,2,3]"}
         expected_config: {}
 
       ch-node-2:
@@ -154,6 +168,7 @@ provisioner:
           databases:
             - molecule
             - analytics
+          row_policies: {}
           config: {}
           metrics:
             enabled: true
@@ -180,6 +195,7 @@ provisioner:
         expected_users: {app: app-pw}
         expected_metrics_enabled: true
         expected_instance_label: ch-node-2-clickhouse
+        expected_row_policies: []
         expected_config: {}
 
       ch-node-3:
@@ -197,6 +213,7 @@ provisioner:
           # every shard
           databases:
             - molecule
+          row_policies: {}
           # pushed all the way through: tests.yml asks the running server
           config:
             max_concurrent_queries: 150
@@ -225,6 +242,7 @@ provisioner:
         expected_databases: [molecule]
         expected_users: {}
         expected_metrics_enabled: false
+        expected_row_policies: []
         expected_config:
           max_concurrent_queries: "150"
         unexpected_paths:
@@ -244,6 +262,7 @@ provisioner:
             password: "{{ molecule_root_password }}"
           users: {}
           databases: []
+          row_policies: {}
           config: {}
           metrics:
             enabled: true
@@ -290,4 +309,5 @@ provisioner:
         expected_users: {}
         expected_metrics_enabled: true
         expected_instance_label: ch-node-4-clickhouse
+        expected_row_policies: []
         expected_config: {}

@@ -35,6 +35,7 @@ services:
       - "{{ clickhouse.directories.data }}:/var/lib/clickhouse"
       - "{{ clickhouse.directories.ansible }}/config/config.xml:/etc/clickhouse-server/config.d/ansible.xml:ro"
       - "{{ clickhouse.directories.ansible }}/config/users.xml:/etc/clickhouse-server/users.d/ansible.xml:ro"
+      - "{{ clickhouse.directories.ansible }}/config/row-policies.xml:/etc/clickhouse-server/users.d/row-policies.xml:ro"
       - "{{ clickhouse.directories.ansible }}/config/root_password:/etc/clickhouse-server/root_password:ro"
     networks:
       - clickhouse

@@ -12,15 +12,16 @@
     - "{{ expected_compose_dir }}/config/config.xml"
     - "{{ expected_compose_dir }}/config/users.xml"
     - "{{ expected_compose_dir }}/config/root_password"
+    - "{{ expected_compose_dir }}/config/row-policies.xml"
 
 # 1002:1002 is the uid earlier versions of the role ran as, kept so existing
-# data directories stay readable. The three config files hold
-# secrets, so only that uid reads them.
+# data directories stay readable. Only that uid reads the config files: three
+# of them hold secrets.
 - name: Check the directories, the files, their modes and their ownership
   vars:
     compose_dir: "{{ clickhouse_paths.results[0].stat }}"
     data_dir: "{{ clickhouse_paths.results[1].stat }}"
-    secret_files: "{{ clickhouse_paths.results[2:] | map(attribute='stat') | list }}"
+    server_files: "{{ clickhouse_paths.results[2:] | map(attribute='stat') | list }}"
   ansible.builtin.assert:
     that:
       - compose_dir.isdir
@@ -29,10 +30,10 @@
       - data_dir.mode == '0700'
       - data_dir.uid == 1002
       - data_dir.gid == 1002
-      - secret_files | map(attribute='exists') | unique | list == [true]
-      - secret_files | map(attribute='mode') | unique | list == ['0400']
-      - secret_files | map(attribute='uid') | unique | list == [1002]
-    fail_msg: "compose dir {{ compose_dir }}, data dir {{ data_dir }}, files {{ secret_files }}"
+      - server_files | map(attribute='exists') | unique | list == [true]
+      - server_files | map(attribute='mode') | unique | list == ['0400']
+      - server_files | map(attribute='uid') | unique | list == [1002]
+    fail_msg: "compose dir {{ compose_dir }}, data dir {{ data_dir }}, files {{ server_files }}"
 
 - name: Read the rendered users config
   ansible.builtin.slurp:
@@ -114,6 +115,7 @@
       - "{{ expected_compose_dir }}/config/config.xml:/etc/clickhouse-server/config.d/ansible.xml"
       - "{{ expected_compose_dir }}/config/users.xml:/etc/clickhouse-server/users.d/ansible.xml"
       - "{{ expected_compose_dir }}/config/root_password:/etc/clickhouse-server/root_password"
+      - "{{ expected_compose_dir }}/config/row-policies.xml:/etc/clickhouse-server/users.d/row-policies.xml"
   ansible.builtin.assert:
     that:
       - binds | sort == expected_mounts | sort
@@ -217,6 +219,76 @@
     label: "{{ item.key }}"
 
 # ==========================================================================
+# All hosts - row policies
+# ==========================================================================
+# An empty list on the hosts without policies also proves the empty file is
+# valid: a users config the server rejects would drop the users checked above.
+- name: Ask the server for its row policies
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ expected_container }}"
+      - clickhouse-client
+      - --user
+      - root
+      - --password
+      - "{{ molecule_root_password }}"
+      - --query
+      - SELECT name, select_filter FROM system.row_policies ORDER BY name FORMAT TSV
+  register: clickhouse_row_policies
+  changed_when: false
+
+- name: Check the row policies are exactly the configured ones
+  ansible.builtin.assert:
+    that:
+      - clickhouse_row_policies.stdout_lines == expected_row_policies
+    fail_msg: "system.row_policies has {{ clickhouse_row_policies.stdout_lines }}"
+
+# A local table on this server only, apart from the cluster tables
+- name: Create and fill the policed table
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ expected_container }}"
+      - clickhouse-client
+      - --user
+      - root
+      - --password
+      - "{{ molecule_root_password }}"
+      - --multiquery
+      - --query
+      - >-
+        CREATE TABLE IF NOT EXISTS molecule.policed (id UInt32)
+        ENGINE = MergeTree ORDER BY id;
+        TRUNCATE TABLE molecule.policed;
+        INSERT INTO molecule.policed VALUES (1), (2), (3)
+  changed_when: false
+  when: expected_policed_rows is defined
+
+- name: Read the policed table as each user
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ expected_container }}"
+      - clickhouse-client
+      - --user
+      - "{{ item.key }}"
+      - --password
+      - "{{ molecule_root_password if item.key == 'root' else expected_users[item.key] }}"
+      - --query
+      - SELECT groupArray(id) FROM (SELECT id FROM molecule.policed ORDER BY id)
+  register: clickhouse_policed
+  changed_when: false
+  failed_when: clickhouse_policed.rc != 0 or clickhouse_policed.stdout != item.value
+  loop: "{{ expected_policed_rows | default({}) | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: expected_policed_rows is defined
+
+# ==========================================================================
 # Metrics on and off
 # ==========================================================================
 - name: Check the metrics labels for autodiscovery
@@ -286,6 +358,7 @@
       - role_defaults.root.user == clickhouse.root.user
       - role_defaults.users == clickhouse.users
       - role_defaults.databases == clickhouse.databases
+      - role_defaults.row_policies == clickhouse.row_policies
       - role_defaults.config == clickhouse.config
       - role_defaults.metrics == clickhouse.metrics
       - role_defaults.cluster == clickhouse.cluster

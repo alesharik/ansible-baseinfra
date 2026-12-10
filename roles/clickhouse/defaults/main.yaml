@@ -15,6 +15,9 @@ clickhouse: # noqa: var-naming[no-role-prefix]
   users: {}
   # Databases created on this server with CREATE DATABASE IF NOT EXISTS.
   databases: []
+  # Row policies, rendered to users.d/row-policies.xml:
+  # user: {database: {table: filter}}. The user is root.user or a key of users.
+  row_policies: {}
   # Extra top-level server settings, as setting: value. Everything else keeps
   # the image's defaults.
   config: {}

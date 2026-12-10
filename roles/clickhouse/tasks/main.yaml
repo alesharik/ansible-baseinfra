@@ -29,7 +29,7 @@
     owner: "1002"
     group: "1002"
 
-# The three files below hold secrets, so only the server's uid reads them.
+# Only the server's uid reads the files below. Three of them hold secrets.
 - name: Move server config
   tags: clickhouse
   ansible.builtin.template:
@@ -46,6 +46,19 @@
   ansible.builtin.template:
     src: users.xml
     dest: "{{ clickhouse.directories.ansible }}/config/users.xml"
+    mode: "0400"
+    owner: "1002"
+    group: "1002"
+  notify:
+    - restart clickhouse
+
+# Always written, also with no policies: docker makes a directory for a
+# missing bind mount source.
+- name: Move row policies config
+  tags: clickhouse
+  ansible.builtin.template:
+    src: row-policies.xml
+    dest: "{{ clickhouse.directories.ansible }}/config/row-policies.xml"
     mode: "0400"
     owner: "1002"
     group: "1002"

@@ -1,0 +1,19 @@
+<clickhouse>
+    <users>
+{% for name, databases in clickhouse.row_policies | default({}) | dictsort %}
+        <{{ name }}>
+            <databases>
+{% for database, tables in databases | dictsort %}
+                <{{ database }}>
+{% for table, filter in tables | dictsort %}
+                    <{{ table }}>
+                        <filter>{{ filter | string | e }}</filter>
+                    </{{ table }}>
+{% endfor %}
+                </{{ database }}>
+{% endfor %}
+            </databases>
+        </{{ name }}>
+{% endfor %}
+    </users>
+</clickhouse>
