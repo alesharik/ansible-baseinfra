@@ -209,3 +209,91 @@
     fail_msg: >-
       vmagent scrapes {{ jobs }} - the config dropped into
       {{ expected_conf_d_dir }} was never loaded
+
+# --- docker autodiscovery ----------------------------------------------------
+# A labelled container on two networks. vmagent must make exactly one target,
+# on the network whose name sorts first, and scrape it from the host network.
+# The fixture is vmagent's own image: the role already pulled it, and without
+# -httpAuth flags it serves /metrics on 8429 to anyone.
+- name: Remove the autodiscovery container left by an earlier verify
+  ansible.builtin.command:
+    argv: [docker, rm, -f, "{{ sd_container }}"]
+  changed_when: true
+  failed_when: false
+
+- name: Remove the autodiscovery networks left by an earlier verify
+  ansible.builtin.command:
+    argv: [docker, network, rm, "{{ item }}"]
+  loop: "{{ sd_networks }}"
+  changed_when: true
+  failed_when: false
+
+- name: Create the autodiscovery networks
+  ansible.builtin.command:
+    argv: [docker, network, create, "{{ item }}"]
+  loop: "{{ sd_networks }}"
+  changed_when: true
+
+- name: Create the autodiscovery container on the first network
+  ansible.builtin.command:
+    argv:
+      - docker
+      - create
+      - --name={{ sd_container }}
+      - --network={{ sd_networks[0] }}
+      - --label=prometheus.io.path=/metrics
+      - --label=prometheus.io.port=8429
+      - --label=prometheus.io.instance={{ expected_sd_instance }}
+      - "{{ vmagent.image }}:{{ vmagent.version }}"
+      - -remoteWrite.url=http://127.0.0.1:8428/api/v1/write
+  changed_when: true
+
+- name: Connect the autodiscovery container to the second network
+  ansible.builtin.command:
+    argv: [docker, network, connect, "{{ sd_networks[1] }}", "{{ sd_container }}"]
+  changed_when: true
+
+- name: Start the autodiscovery container
+  ansible.builtin.command:
+    argv: [docker, start, "{{ sd_container }}"]
+  changed_when: true
+
+- name: Read the autodiscovery container address on each network
+  ansible.builtin.command:
+    argv: [docker, inspect, "{{ sd_container }}"]
+  register: sd_inspect_raw
+  changed_when: false
+
+# docker_sd polls the daemon every 30s, so allow a few rounds
+- name: Wait for vmagent to scrape the autodiscovery container
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8429/api/v1/targets
+    url_username: vmagent-auth
+    url_password: "{{ vmagent_password_raw.content | b64decode }}"
+    force_basic_auth: true
+  register: sd_targets
+  retries: 24
+  delay: 5
+  until: >-
+    sd_targets.json is defined and
+    (sd_targets.json.data.activeTargets | default([])
+     | selectattr('labels.instance', 'defined')
+     | selectattr('labels.instance', 'eq', expected_sd_instance)
+     | selectattr('health', 'eq', 'up') | list | length) > 0
+
+- name: Check vmagent made one target on the network that sorts first
+  vars:
+    networks: "{{ (sd_inspect_raw.stdout | from_json)[0].NetworkSettings.Networks }}"
+    expected_url: "http://{{ networks[expected_sd_network].IPAddress }}:8429/metrics"
+    targets: >-
+      {{ sd_targets.json.data.activeTargets
+         | selectattr('labels.instance', 'defined')
+         | selectattr('labels.instance', 'eq', expected_sd_instance) | list }}
+  ansible.builtin.assert:
+    that:
+      - networks | length == 2
+      - targets | length == 1
+      - targets[0].scrapeUrl == expected_url
+      - targets[0].health == 'up'
+      - targets[0].labels.job == 'docker'
+    fail_msg: "expected one target at {{ expected_url }}, vmagent has {{ targets }}"

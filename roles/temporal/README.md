@@ -182,10 +182,6 @@ container carries the labels the collection's autodiscovery reads. The port is
 not published: the scrape comes from vmagent, which runs on the host network and
 reaches the container over the bridge.
 
-`prometheus.io.network` names the network this role creates, never a joined
-`postgres.network` — a scraper has to be on the network it reaches the container
-through.
-
 ### Effects
 - creates and manages `{{ temporal.directories.ansible }}` — the compose project,
   `temporal.yaml` (`0400`, owned by `1000`) and `dynamicconfig.yaml`

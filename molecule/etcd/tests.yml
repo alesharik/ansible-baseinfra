@@ -359,7 +359,6 @@
     that:
       - compose.networks is not defined
       - compose.services.etcd.networks is not defined
-      # the label only exists to tell vmagent which network to scrape over
       - "'prometheus.io.network' not in compose.services.etcd.labels"
     fail_msg: "rendered compose is {{ compose }}"
   when: expected_networks_absent
@@ -376,7 +375,7 @@
       - compose.networks[expected_network].external
       - compose.networks[expected_network].name == expected_network
       - compose.services.etcd.networks == [expected_network]
-      - compose.services.etcd.labels['prometheus.io.network'] == expected_network
+      - "'prometheus.io.network' not in compose.services.etcd.labels"
     fail_msg: "rendered compose is {{ compose }}"
   when: not expected_networks_absent
 

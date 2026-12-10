@@ -226,7 +226,7 @@
     that:
       - labels['prometheus.io.path'] == '/metrics'
       - labels['prometheus.io.port'] | string == '9363'
-      - labels['prometheus.io.network'] == expected_network
+      - "'prometheus.io.network' not in labels"
       - labels['prometheus.io.instance'] == expected_instance_label
     fail_msg: "labels are {{ labels }}"
   when: expected_metrics_enabled

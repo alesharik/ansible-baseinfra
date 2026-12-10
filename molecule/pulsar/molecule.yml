@@ -241,9 +241,7 @@ provisioner:
         expected_networks:
           - zookeeper
           - bookkeeper
-        # the first of them, which is what the metrics label has to name
         expected_zk_servers: "zookeeper:2181"
-        expected_metrics_network: zookeeper
         # what docker reports the container is actually attached to
         expected_container_networks:
           - zookeeper
@@ -572,7 +570,6 @@ provisioner:
           - zookeeper
           - bookkeeper
         expected_zk_servers: "zookeeper:2181"
-        expected_metrics_network: zookeeper
         expected_container_networks:
           - zookeeper
           - bookkeeper

@@ -84,6 +84,16 @@ provisioner:
         expected_node_label_flag: "-remoteWrite.label=node=vmagent-custom"
         # dropped into conf.d by prepare_tasks.yml, asserted to be scraped
         molecule_extra_job: molecule-extra
+        # docker autodiscovery fixture, started by tests.yml. The container is on
+        # both networks, and vmagent must make one target, on `aa-`: the network
+        # whose name sorts first. The join order (`zz-` first) is not visible -
+        # the docker API returns the networks sorted by name.
+        sd_container: molecule-sd
+        sd_networks:
+          - zz-molecule-sd
+          - aa-molecule-sd
+        expected_sd_network: aa-molecule-sd
+        expected_sd_instance: molecule-sd
         # paths the role must NOT have touched - the defaults it no longer uses
         unexpected_paths:
           - /data/ansible/vmagent

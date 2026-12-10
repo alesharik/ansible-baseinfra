@@ -37,9 +37,6 @@ services:
     labels:
       prometheus.io.path: /metrics
       prometheus.io.port: 8080
-{% if traefik.networks is defined and traefik.networks|length > 0 %}
-      prometheus.io.network: "{{ traefik.networks[0] }}"
-{% endif %}
 {% if traefik.listen_ips is defined and traefik.listen_ips|length > 0 %}
     ports:
 {% for item in traefik.listen_ips %}

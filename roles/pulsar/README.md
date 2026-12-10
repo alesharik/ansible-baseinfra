@@ -61,9 +61,6 @@ Two consequences worth knowing:
   enough: whatever those registrations say has to be reachable too. With the
   `bookkeeper` role that is its `advertised_ip`, or its compose service name when
   that is empty, in which case its network has to be in `networks`.
-- The metrics label names `networks[0]`, because a scraper has to be on the
-  network it reaches the container through. Put the network vmagent is on first.
-  With `networks` empty no such label is written.
 
 The one-shot cluster-metadata init runs on the same networks, so it reaches
 `zookeeper.servers` exactly as the broker will. Joining more than one network at

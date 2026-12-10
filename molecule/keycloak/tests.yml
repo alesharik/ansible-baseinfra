@@ -49,7 +49,7 @@
     that:
       - keycloak_test_info.Config.Labels['prometheus.io.port'] == '9000'
       - keycloak_test_info.Config.Labels['prometheus.io.path'] == '/metrics'
-      - keycloak_test_info.Config.Labels['prometheus.io.network'] == expected_network
+      - "'prometheus.io.network' not in keycloak_test_info.Config.Labels"
       - keycloak_test_info.Config.Labels['prometheus.io.instance'] == expected_instance_label
 
 - name: Collect what the container actually published

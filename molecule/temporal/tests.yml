@@ -161,7 +161,7 @@
         (expected_metrics_enabled
          and temporal_test_info.Config.Labels['prometheus.io.port'] == expected_metrics_port | string
          and temporal_test_info.Config.Labels['prometheus.io.path'] == '/metrics'
-         and temporal_test_info.Config.Labels['prometheus.io.network'] == expected_network
+         and 'prometheus.io.network' not in temporal_test_info.Config.Labels
          and temporal_test_info.Config.Labels['prometheus.io.instance'] == expected_instance_label)
         or (not expected_metrics_enabled
             and 'prometheus.io.port' not in temporal_test_info.Config.Labels)

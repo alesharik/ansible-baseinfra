@@ -74,7 +74,4 @@ services:
       com.centurylinklabs.watchtower.enable: "true"
       prometheus.io.path: /metrics
       prometheus.io.port: 9000
-{% if kc_networks | length > 0 %}
-      prometheus.io.network: "{{ kc_networks[0] }}"
-{% endif %}
       prometheus.io.instance: "{{ ansible_hostname }}-{{ keycloak.directories.ansible | basename }}"

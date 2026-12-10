@@ -29,7 +29,6 @@ services:
     {% if garage.metrics.enabled %}
       prometheus.io.path: /metrics
       prometheus.io.port: 3903
-      prometheus.io.network: "{{ garage.network }}"
       prometheus.io.instance: "{{ ansible_hostname }}-{{ garage.directories.ansible | basename }}"
     {% endif %}
     {% for key, value in garage.labels | dictsort %}

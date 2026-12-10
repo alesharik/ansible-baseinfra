@@ -35,6 +35,5 @@ services:
     labels:
       prometheus.io.path: /metrics
       prometheus.io.port: {{ clickhouse_keeper.metrics.port }}
-      prometheus.io.network: "{{ clickhouse_keeper.network }}"
       prometheus.io.instance: "{{ ansible_hostname }}-{{ clickhouse_keeper.directories.ansible | basename }}"
     {% endif %}

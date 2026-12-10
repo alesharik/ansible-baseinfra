@@ -127,8 +127,7 @@ use `-Xms512m -Xmx1g` here.
 
 ### Metrics
 `/metrics` on port `9000`. The container carries the `prometheus.io.*` labels
-that `vmagent` reads, with `prometheus.io.network` set to the first entry of
-`networks`.
+that `vmagent` reads.
 
 ### Changes from the first version
 - `java_opts` became `java_opts_append`. The old var replaced `JAVA_OPTS` and

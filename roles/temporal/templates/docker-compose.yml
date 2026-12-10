@@ -67,9 +67,5 @@ services:
       # which runs on the host network and reaches the container over the bridge.
       prometheus.io.path: /metrics
       prometheus.io.port: {{ temporal.metrics.port }}
-      # The network this role creates, never a joined `postgres.network`: a
-      # scraper has to be on the network it reaches the container through, and
-      # that is the one vmagent is on.
-      prometheus.io.network: "{{ temporal.network }}"
       prometheus.io.instance: "{{ ansible_hostname }}-{{ temporal.directories.ansible | basename }}"
 {% endif %}

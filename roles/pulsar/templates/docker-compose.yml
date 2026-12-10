@@ -132,12 +132,5 @@ services:
       # scrape and breaks any collector that does not follow one.
       prometheus.io.path: /metrics/
       prometheus.io.port: {{ pulsar.web_port }}
-    {% if pulsar.networks is defined and pulsar.networks | length > 0 %}
-      # The first of `networks`: a scraper has to be on the network it reaches
-      # this container through, and with several to choose from the order is the
-      # operator's answer to which. With none listed there is nothing to name -
-      # the broker is then on the compose project's default network.
-      prometheus.io.network: "{{ pulsar.networks[0] }}"
-    {% endif %}
       prometheus.io.instance: "{{ ansible_hostname }}-{{ pulsar.directories.ansible | basename }}"
     {% endif %}

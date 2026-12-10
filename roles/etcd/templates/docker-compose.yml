@@ -47,9 +47,6 @@ services:
       prometheus.io.port: 2379
       prometheus.io.instance: "{{ ansible_hostname }}-{{ etcd.directories.ansible | basename }}"
 {% if etcd.networks is defined and etcd.networks | length > 0 %}
-      prometheus.io.network: "{{ etcd.networks[0] }}"
-{% endif %}
-{% if etcd.networks is defined and etcd.networks | length > 0 %}
     networks:
 {% for net in etcd.networks %}
       - "{{ net }}"

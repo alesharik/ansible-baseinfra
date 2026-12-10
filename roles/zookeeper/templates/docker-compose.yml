@@ -86,8 +86,5 @@ services:
     labels:
       prometheus.io.path: /metrics
       prometheus.io.port: {{ zookeeper.metrics.port }}
-      # `network` rather than a name of its own: it is what tells two instances
-      # on one host apart, so it is what keeps their series apart too.
-      prometheus.io.network: "{{ zookeeper.network }}"
       prometheus.io.instance: "{{ ansible_hostname }}-{{ zookeeper.directories.ansible | basename }}"
     {% endif %}

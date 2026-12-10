@@ -370,7 +370,7 @@
       # trailing slash: /metrics answers 301 to /metrics/
       - labels['prometheus.io.path'] == '/metrics/'
       - labels['prometheus.io.port'] | string == expected_web_port | string
-      - labels['prometheus.io.network'] == expected_metrics_network
+      - "'prometheus.io.network' not in labels"
       - labels['prometheus.io.instance'] == expected_instance_label
     fail_msg: "rendered compose is {{ compose }}"
   when: expected_metrics_enabled

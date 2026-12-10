@@ -398,7 +398,7 @@
       # integer, while the label docker ends up carrying is text
       - labels['prometheus.io.path'] == '/metrics'
       - labels['prometheus.io.port'] | string == expected_http_port | string
-      - labels['prometheus.io.network'] == expected_network
+      - "'prometheus.io.network' not in labels"
       - labels['prometheus.io.instance'] == expected_instance_label
     fail_msg: "rendered compose is {{ compose }}"
   when: expected_metrics_enabled

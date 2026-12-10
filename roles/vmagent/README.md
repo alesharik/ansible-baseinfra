@@ -64,3 +64,8 @@ scope.
 ### Prometheus autodiscovery
 The shipped `config.yml` scrapes vmagent itself and every docker container
 carrying `prometheus.io.*` labels — see the collection README for the label set.
+
+vmagent makes one target for each container, at its address on the network
+whose name sorts first (`match_first_network`, the default since v1.108). It
+runs on the host network and reaches every bridge network, so a container needs
+no label that names a network.
