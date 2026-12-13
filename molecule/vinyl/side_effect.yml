@@ -128,6 +128,8 @@
           - cfg is not search('verify none')
           - cfg is search('timeout client 300s')
           - cfg is search('timeout server 300s')
+          - cfg is search('http-reuse safe')
+          - cfg is search('bind :8405\n\s+#[^\n]*\n\s+http-request set-log-level silent')
         fail_msg: "the role defaults rendered {{ cfg }}"
 
     - name: Read the compose file the role defaults rendered
@@ -146,7 +148,24 @@
           # nothing is published unless listen_ips says so
           - compose.services.vinyl.ports is not defined
           - compose.networks is not defined
+          - compose.services.connector.logging == expected_connector_logging
+          # only the connector logs every request; the other services keep the
+          # daemon default
+          - compose.services.vinyl.logging is not defined
         fail_msg: "the role defaults rendered {{ compose }}"
+
+    - name: Inspect the connector container before the flip
+      ansible.builtin.command: "docker inspect {{ expected_connector_container }}"
+      register: vinyl_default_connector_inspect
+      changed_when: false
+
+    - name: Check docker applied the default connector log limits
+      vars:
+        log_config: "{{ (vinyl_default_connector_inspect.stdout | from_json)[0].HostConfig.LogConfig }}"
+      ansible.builtin.assert:
+        that:
+          - log_config == expected_connector_log_config
+        fail_msg: "connector LogConfig is {{ log_config }}"
 
     - name: Check the connector container is running before the flip
       ansible.builtin.command: docker ps --format '{% raw %}{{.Names}}{% endraw %}'

@@ -3,6 +3,9 @@ services:
     container_name: vmagent
     image: "{{ vmagent.image }}:{{ vmagent.version }}"
     restart: always
+{% if vmagent.logging is defined %}
+    logging: {{ vmagent.logging | to_json }}
+{% endif %}
     volumes:
       - "{{ vmagent.directories.ansible }}/config:/etc/vmagent"
       - "{{ vmagent.directories.data }}:/vmagent"

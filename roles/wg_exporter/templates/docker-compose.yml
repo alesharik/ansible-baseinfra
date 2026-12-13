@@ -6,6 +6,9 @@
 services:
   exporter:
     image: "{{ wg_exporter.image }}:{{ wg_exporter.version }}"
+{% if wg_exporter.logging is defined %}
+    logging: {{ wg_exporter.logging | to_json }}
+{% endif %}
     restart: always
     network_mode: host
     container_name: wg-exporter

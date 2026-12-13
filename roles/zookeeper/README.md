@@ -19,6 +19,11 @@ is no sidecar exporter.
 zookeeper:
   listen_ips:
     - "{{ ansible_default_ipv4.address }}"
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 
 ### Vars

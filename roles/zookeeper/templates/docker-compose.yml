@@ -33,6 +33,9 @@ networks:
 services:
   zookeeper:
     image: "{{ zookeeper.image }}:{{ zookeeper.version }}"
+{% if zookeeper.logging is defined %}
+    logging: {{ zookeeper.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     # The `zookeeper` user in the image. Named here rather than left to the
     # entrypoint, which would otherwise start as root and chown the whole data

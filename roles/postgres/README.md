@@ -20,6 +20,11 @@ postgres:
   password: "{{ vault_pg_root }}"
   exporter:
     password: "{{ vault_pg_exporter }}"
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 
 ### Vars

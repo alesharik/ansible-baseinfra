@@ -44,6 +44,9 @@ networks:
 services:
   registry:
     image: "goharbor/registry-photon:v{{ harbor.version }}"
+{% if harbor.logging is defined %}
+    logging: {{ harbor.logging | to_json }}
+{% endif %}
     restart: always
     cap_drop:
       - ALL
@@ -79,6 +82,9 @@ services:
 
   registryctl:
     image: "goharbor/harbor-registryctl:v{{ harbor.version }}"
+{% if harbor.logging is defined %}
+    logging: {{ harbor.logging | to_json }}
+{% endif %}
     env_file:
       - ./common/config/registryctl/env
     restart: always
@@ -111,6 +117,9 @@ services:
 
   core:
     image: "goharbor/harbor-core:v{{ harbor.version }}"
+{% if harbor.logging is defined %}
+    logging: {{ harbor.logging | to_json }}
+{% endif %}
     env_file:
       - ./common/config/core/env
     restart: always
@@ -152,6 +161,9 @@ services:
 
   portal:
     image: "goharbor/harbor-portal:v{{ harbor.version }}"
+{% if harbor.logging is defined %}
+    logging: {{ harbor.logging | to_json }}
+{% endif %}
     restart: always
     cap_drop:
       - ALL
@@ -175,6 +187,9 @@ services:
 
   jobservice:
     image: "goharbor/harbor-jobservice:v{{ harbor.version }}"
+{% if harbor.logging is defined %}
+    logging: {{ harbor.logging | to_json }}
+{% endif %}
     env_file:
       - ./common/config/jobservice/env
     restart: always
@@ -209,6 +224,9 @@ services:
 
   proxy:
     image: "goharbor/nginx-photon:v{{ harbor.version }}"
+{% if harbor.logging is defined %}
+    logging: {{ harbor.logging | to_json }}
+{% endif %}
     restart: always
     cap_drop:
       - ALL
@@ -257,6 +275,9 @@ services:
 {% if harbor.trivy.enabled %}
   trivy-adapter:
     image: "goharbor/trivy-adapter-photon:v{{ harbor.version }}"
+{% if harbor.logging is defined %}
+    logging: {{ harbor.logging | to_json }}
+{% endif %}
     restart: always
     cap_drop:
       - ALL
@@ -287,6 +308,9 @@ services:
 {% if harbor.metrics.enabled %}
   exporter:
     image: "goharbor/harbor-exporter:v{{ harbor.version }}"
+{% if harbor.logging is defined %}
+    logging: {{ harbor.logging | to_json }}
+{% endif %}
     env_file:
       - ./common/config/exporter/env
     restart: always

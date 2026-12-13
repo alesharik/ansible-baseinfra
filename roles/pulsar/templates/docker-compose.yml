@@ -18,6 +18,9 @@ networks:
 services:
   broker:
     image: "{{ pulsar.image }}:{{ pulsar.version }}"
+{% if pulsar.logging is defined %}
+    logging: {{ pulsar.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     # Same string as this service's network alias, so that whatever resolves the
     # container's own name inside it gets an address its clients can resolve too.

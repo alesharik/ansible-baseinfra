@@ -121,6 +121,27 @@
       - binds | sort == expected_mounts | sort
     fail_msg: "container is bound to {{ binds }}"
 
+- name: Check the server log limits reached compose
+  vars:
+    compose: "{{ redis_compose_raw.content | b64decode | from_yaml }}"
+  ansible.builtin.assert:
+    that:
+      - compose.services.redis.logging | default(None) == expected_compose_logging
+      # every container of the role gets the same block, the exporter too
+      - >-
+        compose.services.exporter is not defined or
+        compose.services.exporter.logging | default(None) == expected_compose_logging
+    fail_msg: "compose renders redis logging as {{ compose.services.redis.logging | default('<unset>') }}"
+
+- name: Check docker applied the server log limits
+  vars:
+    log_config: "{{ (redis_inspect.stdout | from_json)[0].HostConfig.LogConfig }}"
+  ansible.builtin.assert:
+    that:
+      - log_config == expected_log_config
+    fail_msg: "server LogConfig is {{ log_config }}"
+  when: expected_log_config is defined
+
 # The server answers on the network the role created, from a container that is
 # not part of the compose project - which is how every consumer reaches it.
 - name: Ping the server from inside its network
@@ -203,6 +224,7 @@
       - role_defaults.network == redis.network
       - role_defaults.config == redis.config
       - role_defaults.exporter == redis.exporter
+      - role_defaults.logging == redis.logging
       # the one key this host deliberately differs on - asserted the other way
       # round, so that the default going false would fail here rather than
       # silently make this host stop covering anything

@@ -41,6 +41,11 @@ garage:
   directories:
     ansible: "{{ dir.ansible }}/garage" # compose project and config on the host
     data: "{{ dir.data }}/garage" # mounted at /var/lib/garage
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 `garage` is a **wholesale override**. Setting it replaces the defaults, there is
 no deep merge. List every key above, not only the ones you change.

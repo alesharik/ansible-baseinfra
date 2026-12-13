@@ -22,6 +22,11 @@ temporal:
   postgres:
     host: "{{ ansible_default_ipv4.address }}"
     password: "{{ vault_temporal_pg }}"
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 
 ### Vars

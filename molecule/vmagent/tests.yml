@@ -65,6 +65,14 @@
       - "'/var/run/docker.sock:/var/run/docker.sock' in volumes"
     fail_msg: "compose mounts {{ volumes }}"
 
+- name: Check the log limits reached compose
+  vars:
+    compose: "{{ vmagent_compose_raw.content | b64decode | from_yaml }}"
+  ansible.builtin.assert:
+    that:
+      - compose.services.vmagent.logging == expected_compose_logging
+    fail_msg: "compose renders logging as {{ compose.services.vmagent.logging | default('<unset>') }}"
+
 - name: Check remoteWrite became a flag
   vars:
     compose: "{{ vmagent_compose_raw.content | b64decode | from_yaml }}"
@@ -139,6 +147,14 @@
     that:
       - host_config.NetworkMode == 'host'
     fail_msg: "container network mode is {{ host_config.NetworkMode }}"
+
+- name: Check docker applied the log limits
+  vars:
+    log_config: "{{ (vmagent_inspect_raw.stdout | from_json)[0].HostConfig.LogConfig }}"
+  ansible.builtin.assert:
+    that:
+      - log_config == expected_log_config
+    fail_msg: "container LogConfig is {{ log_config }}"
 
 # the rendered file only proves the template; this proves docker acted on it
 - name: Check docker bound the directories from the vars

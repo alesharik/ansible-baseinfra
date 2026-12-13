@@ -21,6 +21,9 @@ services:
   registry:
     container_name: docker-registry
     image: "{{ registry.image }}:{{ registry.version }}"
+{% if registry.logging is defined %}
+    logging: {{ registry.logging | to_json }}
+{% endif %}
     restart: always
     environment:
       - "REGISTRY_AUTH=htpasswd"

@@ -27,6 +27,11 @@ pulsar:
     - zookeeper
     - bookkeeper
   advertised_ip: "{{ ansible_default_ipv4.address }}" # only for a cluster
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 
 ### Addresses and networks

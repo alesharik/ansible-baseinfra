@@ -64,6 +64,12 @@ provisioner:
           # `remoteWrite` still becomes a flag.
           remoteWrite:
             url: http://127.0.0.1:8428/api/v1/write
+          # off the role default, so a template that ignored it shows up
+          logging:
+            driver: local
+            options:
+              max-size: 5m
+              max-file: "2"
           # Both are off the role default, and neither is a prefix of where the
           # role would otherwise write.
           directories:
@@ -82,6 +88,16 @@ provisioner:
         # literal: the scenario's vmagent dict does NOT set node_label, so this
         # flag only renders if the template's default(true) fallback works
         expected_node_label_flag: "-remoteWrite.label=node=vmagent-custom"
+        expected_compose_logging:
+          driver: local
+          options:
+            max-size: 5m
+            max-file: "2"
+        expected_log_config:
+          Type: local
+          Config:
+            max-size: 5m
+            max-file: "2"
         # dropped into conf.d by prepare_tasks.yml, asserted to be scraped
         molecule_extra_job: molecule-extra
         # docker autodiscovery fixture, started by tests.yml. The container is on

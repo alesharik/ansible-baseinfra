@@ -16,6 +16,9 @@ networks:
 services:
   temporal:
     image: "{{ temporal.image }}:{{ temporal.version }}"
+{% if temporal.logging is defined %}
+    logging: {{ temporal.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     # Same string as this service's network alias, so anything resolving the
     # container's own name inside it gets an address its clients can resolve

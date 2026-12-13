@@ -6,6 +6,13 @@ vmagent: # noqa: var-naming[no-role-prefix]
   # Adds `-remoteWrite.label=node=<ansible_hostname>` to the container command:
   # one label on every shipped series, whatever job or drop produced it.
   node_label: true
+  # Passed to the compose `logging:` block as is. Without it the container
+  # uses the daemon default, which older containers do not pick up.
+  logging:
+    driver: local
+    options:
+      max-size: 10m
+      max-file: "3"
   directories:
     # `<ansible>/config` hangs off this and is bind-mounted at /etc/vmagent, so
     # everything vmagent reads moves with it: config.yml, password, and the

@@ -5,6 +5,9 @@ networks:
 services:
   clickhouse_keeper:
     image: "{{ clickhouse_keeper.image }}:{{ clickhouse_keeper.version }}"
+{% if clickhouse_keeper.logging is defined %}
+    logging: {{ clickhouse_keeper.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     # The `clickhouse` user of the image. Named here so the entrypoint never
     # starts as root and chowns the data directory.

@@ -24,6 +24,9 @@ services:
 {% if vinyl.exporter.enabled %}
   exporter:
     image: "{{ vinyl.exporter.image }}:{{ vinyl.exporter.version }}"
+{% if vinyl.logging is defined %}
+    logging: {{ vinyl.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     # No `command:`. The binary is prometheus-varnish-exporter with hyphens, and
     # the image's entrypoint already defaults to it - naming it with underscores
@@ -60,6 +63,11 @@ services:
     # worker handling traffic drops back to unprivileged once the socket is
     # bound; the master stays root to respawn workers.
     user: root
+{# The connector logs every request, so it has its own limits. #}
+{% set connector_logging = vinyl.connector.logging | default(vinyl.logging | default(none)) %}
+{% if connector_logging is not none %}
+    logging: {{ connector_logging | to_json }}
+{% endif %}
     volumes:
       - "{{ vinyl.directories.ansible }}/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"
       - connector_socket:/run/vinyl
@@ -86,6 +94,9 @@ services:
 {% endif %}
   vinyl:
     image: "{{ vinyl.image }}:{{ vinyl.version }}"
+{% if vinyl.logging is defined %}
+    logging: {{ vinyl.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     ulimits:
       memlock: "-1"

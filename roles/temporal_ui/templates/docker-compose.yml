@@ -16,6 +16,9 @@ networks:
 services:
   ui:
     image: "{{ temporal_ui.image }}:{{ temporal_ui.version }}"
+{% if temporal_ui.logging is defined %}
+    logging: {{ temporal_ui.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     # The `temporal` user in the image.
     user: "1000:1000"

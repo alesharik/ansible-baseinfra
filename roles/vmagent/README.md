@@ -20,6 +20,11 @@ vmagent:
   version: v1.156.0
   remoteWrite: {} # each key becomes a -remoteWrite.<key>=<value> flag
   node_label: true # adds -remoteWrite.label=node=<ansible_hostname> to every shipped series
+  logging: # compose `logging:` block for every container; leave it out to keep the daemon default
+    driver: local
+    options:
+      max-size: 10m
+      max-file: "3"
   directories:
     ansible: "{{ dir.ansible }}/vmagent" # compose project on the host
     data: "{{ dir.data }}/vmagent" # mounted at /vmagent

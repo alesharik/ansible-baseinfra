@@ -31,6 +31,11 @@ loki:
   directories:
     ansible: "{{ dir.ansible }}/loki" # compose project on the host
     data: "{{ dir.data }}/loki" # mounted at /var/lib/loki
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 `loki` is a plain dict override — setting it replaces the defaults wholesale,
 so list every key above, not just the ones you are changing.

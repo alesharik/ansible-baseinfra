@@ -27,6 +27,11 @@ harbor:
     host: redis-harbor-redis-1
     password: "redis_password"
     network: redis-harbor_redis
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 
 ### Vars

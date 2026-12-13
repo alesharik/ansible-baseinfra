@@ -26,6 +26,11 @@ mimir:
   directories:
     ansible: "{{ dir.ansible }}/mimir" # compose project on the host
     data: "{{ dir.data }}/mimir" # mounted at /var/lib/mimir
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 `mimir` is a plain dict override — setting it replaces the defaults wholesale,
 so list every key above, not just the ones you are changing.

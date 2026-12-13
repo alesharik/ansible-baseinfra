@@ -5,6 +5,9 @@ networks:
 services:
   garage:
     image: "{{ garage.image }}:{{ garage.version }}"
+{% if garage.logging is defined %}
+    logging: {{ garage.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     command: ["/garage", "-c", "/etc/garage/garage.toml", "server"]
     volumes:

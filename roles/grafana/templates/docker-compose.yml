@@ -21,6 +21,9 @@ networks:
 services:
   grafana:
     image: "{{ grafana.image }}:{{ grafana.version }}"
+{% if grafana.logging is defined %}
+    logging: {{ grafana.logging | to_json }}
+{% endif %}
     restart: always
     environment:
       - "GF_SECURITY_ADMIN_PASSWORD__FILE=/run/secrets/admin_password"

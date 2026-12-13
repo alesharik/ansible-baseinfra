@@ -17,6 +17,9 @@ networks:
 services:
   mimir:
     image: "{{ mimir.image }}:{{ mimir.version }}"
+{% if mimir.logging is defined %}
+    logging: {{ mimir.logging | to_json }}
+{% endif %}
     restart: always
     command: -config.file=/etc/mimir/config.yaml -target=all
 {% if mimir.env is defined and mimir.env | length > 0 %}

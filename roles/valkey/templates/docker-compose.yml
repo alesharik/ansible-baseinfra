@@ -5,6 +5,9 @@ networks:
 services:
   valkey:
     image: "{{ valkey.image }}:{{ valkey.version }}"
+{% if valkey.logging is defined %}
+    logging: {{ valkey.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     # The entrypoint would prepend `valkey-server` for an argument ending in
     # .conf on its own, but naming the binary is what makes the container start
@@ -27,6 +30,9 @@ services:
 {% if valkey.exporter.enabled %}
   exporter:
     image: "{{ valkey.exporter.image }}:{{ valkey.exporter.version }}"
+{% if valkey.logging is defined %}
+    logging: {{ valkey.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     environment:
       # redis:// is the protocol scheme, not the server: valkey answers the same

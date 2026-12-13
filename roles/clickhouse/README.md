@@ -18,6 +18,11 @@ clickhouse:
   root:
     user: root
     password: pwd
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 The `clickhouse` dict is a wholesale override, so a real config lists every key
 in [Vars](#vars).

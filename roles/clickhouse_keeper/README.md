@@ -36,6 +36,11 @@ clickhouse_keeper:
   directories:
     ansible: "{{ dir.ansible }}/clickhouse_keeper" # compose project on the host
     data: "{{ dir.data }}/clickhouse_keeper" # mounted at /var/lib/clickhouse
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 `clickhouse_keeper` is a **wholesale override** — setting it replaces the
 defaults, there is no deep merge. List every key above, not only the ones you

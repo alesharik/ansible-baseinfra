@@ -17,6 +17,9 @@ networks:
 services:
   bookkeeper:
     image: "{{ bookkeeper.image }}:{{ bookkeeper.version }}"
+{% if bookkeeper.logging is defined %}
+    logging: {{ bookkeeper.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     # Same string as this service's network alias, so that whatever resolves the
     # container's own name inside it - the table service does - gets an address

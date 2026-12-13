@@ -16,6 +16,11 @@ etcd:
   - quorum-1
   - quorum-2
   - quorum-3
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 
 `quorum` lists the `ansible_hostname` of every member, and each of those hosts

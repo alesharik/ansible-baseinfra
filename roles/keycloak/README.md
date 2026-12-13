@@ -73,6 +73,11 @@ keycloak:
   env: [] # any other KC_* setting, as KEY=value lines
   directories:
     ansible: "{{ dir.ansible }}/keycloak"
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 `keycloak` is a plain dict override — setting it replaces the defaults
 wholesale, so list every key above, not just the ones you are changing.

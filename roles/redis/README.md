@@ -31,6 +31,11 @@ redis:
     enabled: true
     image: oliver006/redis_exporter
     version: v1.97.0
+  logging: # compose `logging:` block for every container; leave it out to keep the daemon default
+    driver: local
+    options:
+      max-size: 10m
+      max-file: "3"
   directories:
     ansible: "{{ dir.ansible }}/redis" # compose project on the host
     data: "{{ dir.data }}/redis" # mounted at /data

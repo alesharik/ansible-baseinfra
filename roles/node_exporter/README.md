@@ -23,6 +23,11 @@ node_exporter:
   disable_default_network: false # point compose's default network at `none`
   directories:
     ansible: "{{ dir.ansible }}/node-exporter" # compose project on the host
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 `node_exporter` is a plain dict override — setting it replaces the defaults
 wholesale, so list every key above, not just the ones you are changing.

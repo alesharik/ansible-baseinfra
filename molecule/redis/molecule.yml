@@ -90,6 +90,11 @@ provisioner:
             enabled: true
             image: oliver006/redis_exporter
             version: v1.97.0
+          logging:
+            driver: local
+            options:
+              max-size: 10m
+              max-file: "3"
           directories:
             ansible: "{{ dir.ansible }}/redis"
             data: "{{ dir.data }}/redis"
@@ -119,6 +124,16 @@ provisioner:
         expected_image: redis:8.10-alpine
         # unauthenticated PING against a server with no requirepass
         expected_ping: PONG
+        expected_compose_logging:
+          driver: local
+          options:
+            max-size: 10m
+            max-file: "3"
+        expected_log_config:
+          Type: local
+          Config:
+            max-size: 10m
+            max-file: "3"
 
       redis-custom:
         redis:
@@ -165,6 +180,9 @@ provisioner:
         expected_ping: NOAUTH
         # 32mb, as redis reports it back
         expected_maxmemory: "33554432"
+        # this host's `redis` dict has no `logging` key, so compose must not get
+        # a logging block and the server keeps the daemon default
+        expected_compose_logging: null
         # the default paths this host must no longer touch
         unexpected_paths:
           - /data/ansible/redis

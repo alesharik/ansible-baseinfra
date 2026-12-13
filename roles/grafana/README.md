@@ -10,6 +10,11 @@ Deploys grafana (default version - `13.0.2`)
 ```yaml
 grafana:
   admin_password: password
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 `admin_password` is the only key with no default — the role has nothing sensible
 to fall back to for it.

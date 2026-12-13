@@ -2,6 +2,9 @@ services:
   watchtower:
     container_name: watchtower
     image: "{{ watchtower.image }}:{{ watchtower.version }}"
+{% if watchtower.logging is defined %}
+    logging: {{ watchtower.logging | to_json }}
+{% endif %}
     restart: always
 {% if watchtower.disable_default_network | default(false) %}
     network_mode: none

@@ -19,6 +19,11 @@ temporal_ui:
     - "127.0.0.1:8080:8080"
   cors_origins:
     - "https://temporal.example.com"
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 
 ### Vars

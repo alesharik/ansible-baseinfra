@@ -38,6 +38,18 @@ vinyl: # noqa: var-naming[no-role-prefix]
       connect: 5s
       client: 300s
       server: 300s
+    # haproxy `http-reuse` for the origin backend. With `safe` the first request
+    # of every varnish connection opens a new TCP+TLS connection. `always` lets
+    # it take an idle one; use it only when the origin keeps idle connections
+    # open longer than haproxy does (10s, `timeout http-request`).
+    http_reuse: safe
+    # The connector logs every request, so its log grows fast. Passed to the
+    # compose `logging:` block as is.
+    logging:
+      driver: local
+      options:
+        max-size: 50m
+        max-file: "10"
   exporter:
     enabled: false
     image: ghcr.io/otto-de/prometheus-varnish-exporter

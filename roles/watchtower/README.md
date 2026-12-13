@@ -23,6 +23,11 @@ watchtower:
     ansible: "{{ dir.ansible }}/watchtower" # compose project on the host
     # where the vmagent scrape config is dropped
     vmagent: "{{ vmagent.directories.ansible | default(dir.ansible ~ '/vmagent') }}/config/conf.d"
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 `watchtower` is a plain dict override — setting it replaces the defaults
 wholesale, so list every key above, not just the ones you are changing.

@@ -18,6 +18,11 @@ wg_exporter:
   port: 9586 # host port the exporter binds
   directories:
     ansible: "{{ dir.ansible }}/wg-exporter" # compose project on the host
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 `wg_exporter` is a plain dict override — setting it replaces the defaults
 wholesale, so list every key above, not just the ones you are changing.

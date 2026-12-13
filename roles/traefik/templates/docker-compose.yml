@@ -17,6 +17,9 @@ networks:
 services:
   traefik:
     image: "{{ traefik.image }}:{{ traefik.version }}"
+{% if traefik.logging is defined %}
+    logging: {{ traefik.logging | to_json }}
+{% endif %}
     container_name: traefik
     restart: unless-stopped
     healthcheck:

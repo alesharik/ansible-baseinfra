@@ -21,6 +21,11 @@ docker:
         - "VIRTUAL_HOST=registry.example.com"
         - "VIRTUAL_PORT=80"
         - "LETSENCRYPT_HOST=registry.example.com"
+      # logging: # optional; the compose `logging:` block for the registry. Unset keeps the daemon default
+      #   driver: local
+      #   options:
+      #     max-size: 10m
+      #     max-file: "3"
 ```
 
 ### Vars

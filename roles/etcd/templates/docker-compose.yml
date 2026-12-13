@@ -9,6 +9,9 @@ networks:
 services:
   etcd:
     image: "{{ etcd.image }}:{{ etcd.version }}"
+{% if etcd.logging is defined %}
+    logging: {{ etcd.logging | to_json }}
+{% endif %}
     restart: always
     environment:
       - "ETCD_NAME={{ ansible_hostname }}"

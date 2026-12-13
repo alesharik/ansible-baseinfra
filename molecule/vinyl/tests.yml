@@ -171,6 +171,8 @@
       - cfg is search('del-header X-Vinyl-Target')
       - cfg is search('del-header X-Vinyl-Port')
       - cfg is search('del-header X-Vinyl-Sni')
+      - cfg is search('http-reuse always')
+      - cfg is not search('http-reuse safe')
     fail_msg: "rendered haproxy.cfg is {{ cfg }}"
   when: inventory_hostname == 'vinyl-connector'
 
@@ -284,6 +286,15 @@
   until: >-
     vinyl_connector_inspect.rc == 0 and
     (vinyl_connector_inspect.stdout | from_json)[0].State.Health.Status == 'healthy'
+  when: inventory_hostname == 'vinyl-connector'
+
+- name: Check docker applied the overridden connector log limits
+  vars:
+    log_config: "{{ (vinyl_connector_inspect.stdout | from_json)[0].HostConfig.LogConfig }}"
+  ansible.builtin.assert:
+    that:
+      - log_config == expected_connector_log_config
+    fail_msg: "connector LogConfig is {{ log_config }}"
   when: inventory_hostname == 'vinyl-connector'
 
 # the rendered file only proves the template; this proves haproxy acted on it

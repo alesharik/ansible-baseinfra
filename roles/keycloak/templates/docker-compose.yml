@@ -13,6 +13,9 @@ networks:
 services:
   keycloak:
     image: "{{ keycloak.image }}:{{ keycloak.version }}"
+{% if keycloak.logging is defined %}
+    logging: {{ keycloak.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     # `start` builds and migrates the schema by itself on every boot.
     command: ["start"]

@@ -10,6 +10,9 @@ services:
     # .conf on its own, but naming the binary is what makes the container start
     # as the server rather than as whatever else the image can run.
     command: ["redis-server", "/etc/redis/redis.conf"]
+{% if redis.logging is defined %}
+    logging: {{ redis.logging | to_json }}
+{% endif %}
     volumes:
       - "{{ redis.directories.data }}:/data"
       - "{{ redis.directories.ansible }}/redis.conf:/etc/redis/redis.conf:ro"
@@ -27,6 +30,9 @@ services:
 {% if redis.exporter.enabled %}
   exporter:
     image: "{{ redis.exporter.image }}:{{ redis.exporter.version }}"
+{% if redis.logging is defined %}
+    logging: {{ redis.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     environment:
       REDIS_ADDR: redis://redis:6379

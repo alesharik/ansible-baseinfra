@@ -25,6 +25,13 @@ redis: # noqa: var-naming[no-role-prefix]
     enabled: true
     image: oliver006/redis_exporter
     version: v1.97.0
+  # Passed to the compose `logging:` block as is. Without it the container
+  # uses the daemon default, which older containers do not pick up.
+  logging:
+    driver: local
+    options:
+      max-size: 10m
+      max-file: "3"
   directories:
     ansible: "{{ dir.ansible }}/redis"
     data: "{{ dir.data }}/redis"

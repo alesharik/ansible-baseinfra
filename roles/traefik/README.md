@@ -36,6 +36,11 @@ traefik:
     configs: "{{ playbook_dir }}/traefik" # dynamic confs on the controller
     ansible: "{{ dir.ansible }}/traefik" # compose project on the host
     acme: "{{ dir.data }}/traefik-acme" # acme storage, mounted at /acme
+  # logging: # optional; the compose `logging:` block for every container. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
 ```
 `traefik` is a plain dict override — setting it replaces the defaults wholesale,
 so list every key above, not just the ones you are changing.

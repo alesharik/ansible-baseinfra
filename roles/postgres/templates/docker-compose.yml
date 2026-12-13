@@ -21,6 +21,9 @@ services:
 {% else %}
     image: "{{ postgres.image }}:{{ postgres.version }}"
 {% endif %}
+{% if postgres.logging is defined %}
+    logging: {{ postgres.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     # The image stops with SIGINT (fast shutdown). pg_upgrade refuses a cluster
     # that was not shut down cleanly, so give the checkpoint time to finish.
@@ -76,6 +79,9 @@ services:
 {% if postgres.exporter.enabled %}
   exporter:
     image: "{{ postgres.exporter.image }}:{{ postgres.exporter.version }}"
+{% if postgres.logging is defined %}
+    logging: {{ postgres.logging | to_json }}
+{% endif %}
     restart: unless-stopped
     environment:
       DATA_SOURCE_URI: postgres:5432/postgres?sslmode=disable

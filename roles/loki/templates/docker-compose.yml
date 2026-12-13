@@ -17,6 +17,9 @@ networks:
 services:
   loki:
     image: "{{ loki.image }}:{{ loki.version }}"
+{% if loki.logging is defined %}
+    logging: {{ loki.logging | to_json }}
+{% endif %}
     restart: always
     command: -config.file=/etc/loki/config.yaml
 {% if loki.env is defined and loki.env | length > 0 %}

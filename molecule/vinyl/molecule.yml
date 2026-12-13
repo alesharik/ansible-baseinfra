@@ -82,6 +82,18 @@ provisioner:
         # on this host
         expected_vinyl_container: vinyl-vinyl-1
         expected_connector_container: vinyl-connector-1
+        # the default connector log limits, as compose renders them and as
+        # docker inspect reports them
+        expected_connector_logging:
+          driver: local
+          options:
+            max-size: 50m
+            max-file: "10"
+        expected_connector_log_config:
+          Type: local
+          Config:
+            max-size: 50m
+            max-file: "10"
         # the malloc side of the storage branch: the defaults ask for in-memory
         # storage, so this host must end up with no data dir and no /data mount.
         # tests.yml asserts the default is still malloc before trusting that -
@@ -135,6 +147,13 @@ provisioner:
               connect: 5s
               client: 30s
               server: 30s
+            # both off the default, so a template that ignored them shows up
+            http_reuse: always
+            logging:
+              driver: json-file
+              options:
+                max-size: 5m
+                max-file: "2"
           # on here rather than on vinyl-defaults: the exporter is off by
           # default, so this is the only place its compose branch is rendered
           # or run at all
@@ -169,6 +188,11 @@ provisioner:
           80/tcp: 127.0.0.1:8080
         expected_vcl_path: /data/ansible/vinyl-moved/vinyl.vcl
         expected_haproxy_path: /data/ansible/vinyl-moved/haproxy.cfg
+        expected_connector_log_config:
+          Type: json-file
+          Config:
+            max-size: 5m
+            max-file: "2"
         # spelled out, not built from vinyl.storage/vinyl.directories.data: an
         # expectation derived from the var the template reads would agree with a
         # broken template

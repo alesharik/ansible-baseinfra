@@ -39,10 +39,21 @@ vinyl:
       connect: 5s
       client: 300s
       server: 300s
+    http_reuse: safe # haproxy http-reuse for the origin; `always` shares idle connections across sessions
+    logging: # compose `logging:` block for the connector; falls back to `vinyl.logging`
+      driver: local
+      options:
+        max-size: 50m
+        max-file: "10"
   exporter:
     enabled: false
     image: ghcr.io/otto-de/prometheus-varnish-exporter
     version: 1.8.3-varnish-9.0.0
+  # logging: # optional; the compose `logging:` block for varnish and the exporter. Unset keeps the daemon default
+  #   driver: local
+  #   options:
+  #     max-size: 10m
+  #     max-file: "3"
   directories:
     ansible: "{{ dir.ansible }}/vinyl" # compose project on the host
     data: "{{ dir.data }}/vinyl" # mounted at /data, only for file/persistent storage

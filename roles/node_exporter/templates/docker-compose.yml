@@ -18,6 +18,9 @@ services:
   prom:
     container_name: node-exporter
     image: "{{ node_exporter.image }}:{{ node_exporter.version }}"
+{% if node_exporter.logging is defined %}
+    logging: {{ node_exporter.logging | to_json }}
+{% endif %}
     restart: always
     volumes:
       - /proc:/host/proc:ro
